@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="An interactive, premium Glassmorphic Student Money Expense Tracker. Plan monthly allowances, split bills, check daily safe limits, and track savings.">
+  <title>SmartStudent - Money Expense Tracker & Budget Planner</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="style.css">
+  
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js" defer></script>
+  
+  <!-- Custom JS -->
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="stars-overlay"></div>
+  <div class="glow-radial-1"></div>
+  <div class="glow-radial-2"></div>
+
+  <div class="app-wrapper">
+    <!-- Main Application Header -->
+    <header class="app-header">
+      <div class="logo-container">
+        <div class="logo-icon-wrapper">
+          <i class="fa-solid fa-graduation-cap logo-icon"></i>
+        </div>
+        <div class="brand-text">
+          <h1>SmartStudent</h1>
+          <p>Expense Tracker & Budget Planner</p>
+        </div>
+      </div>
+      
+      <div class="header-actions">
+        <button id="btn-open-settings" class="btn btn-secondary" aria-label="Open Budget Settings">
+          <i class="fa-solid fa-sliders"></i>
+          <span>Adjust Budget</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Dashboard Grid -->
+    <main class="dashboard-layout">
+      
+      <!-- LEFT SECTION: Stats Cards & Add Expense -->
+      <section class="dashboard-col left-col">
+        
+        <!-- Summary Cards Grid -->
+        <div class="stats-cards-grid">
+          <!-- Card 1: Allowance / Budget -->
+          <div class="stats-card card-allowance" id="card-allowance-val">
+            <div class="card-glow-bg"></div>
+            <div class="card-header">
+              <span class="card-label">Monthly Allowance</span>
+              <div class="card-icon-container"><i class="fa-solid fa-wallet"></i></div>
+            </div>
+            <div class="card-value" id="val-total-allowance">$500.00</div>
+            <div class="card-footer-info">
+              <span>Goal Savings: </span>
+              <span id="val-savings-goal-footer" class="accent-text">$100.00</span>
+            </div>
+          </div>
+
+          <!-- Card 2: Total Spent -->
+          <div class="stats-card card-spent" id="card-spent-val">
+            <div class="card-glow-bg"></div>
+            <div class="card-header">
+              <span class="card-label">Total Expenses</span>
+              <div class="card-icon-container"><i class="fa-solid fa-receipt"></i></div>
+            </div>
+            <div class="card-value text-expense" id="val-total-spent">$0.00</div>
+            <div class="card-footer-info">
+              <div class="progress-bar-container">
+                <div class="progress-bar-fill" id="allowance-progress-bar" style="width: 0%"></div>
+              </div>
+              <span id="val-spent-percentage">0% spent</span>
+            </div>
+          </div>
+
+          <!-- Card 3: Remaining Balance -->
+          <div class="stats-card card-balance" id="card-balance-val">
+            <div class="card-glow-bg"></div>
+            <div class="card-header">
+              <span class="card-label">Remaining Cash</span>
+              <div class="card-icon-container"><i class="fa-solid fa-piggy-bank"></i></div>
+            </div>
+            <div class="card-value text-balance" id="val-remaining-balance">$500.00</div>
+            <div class="card-footer-info">
+              <span id="val-balance-status-text">Perfect status!</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Budget Progression Graph & Quick Add -->
+        <div class="interactive-grid">
+          
+          <!-- Chart Card -->
+          <div class="dashboard-panel chart-panel">
+            <div class="panel-header">
+              <h2><i class="fa-solid fa-chart-pie panel-icon icon-purple"></i>Expense Breakdown</h2>
+            </div>
+            <div class="panel-body chart-body">
+              <div class="chart-container-relative">
+                <canvas id="chart-expenses-categories" width="200" height="200"></canvas>
+                <div class="chart-center-stats">
+                  <span class="center-label">Spent</span>
+                  <span class="center-value" id="chart-center-total-spent">$0</span>
+                </div>
+              </div>
+              <div id="chart-legend-container" class="chart-legend"></div>
+            </div>
+          </div>
+
+          <!-- Add Transaction Form Card -->
+          <div class="dashboard-panel form-panel">
+            <div class="panel-header">
+              <h2><i class="fa-solid fa-plus panel-icon icon-green"></i>Quick Add Expense</h2>
+            </div>
+            <div class="panel-body">
+              <form id="form-add-expense" class="theme-form" novalidate>
+                <div class="form-group">
+                  <label for="input-expense-desc">What did you buy?</label>
+                  <div class="input-icon-wrapper">
+                    <i class="fa-solid fa-tag input-icon"></i>
+                    <input type="text" id="input-expense-desc" placeholder="e.g. Starbucks, Textbooks..." required autocomplete="off">
+                  </div>
+                </div>
+
+                <div class="form-row-grid">
+                  <div class="form-group">
+                    <label for="input-expense-amount">Amount ($)</label>
+                    <div class="input-icon-wrapper">
+                      <i class="fa-solid fa-dollar-sign input-icon"></i>
+                      <input type="number" id="input-expense-amount" placeholder="0.00" min="0.01" step="0.01" required>
+                    </div>
+                  </div>
+
+                  <div class="form-group">
+                    <label for="select-expense-category">Category</label>
+                    <div class="input-icon-wrapper">
+                      <i class="fa-solid fa-layer-group input-icon"></i>
+                      <select id="select-expense-category" required>
+                        <option value="food" selected>🍔 Food & Cafe</option>
+                        <option value="academics">📚 Books & Academy</option>
+                        <option value="rent">🏠 Rent & Hostel</option>
+                        <option value="transit">🚌 Transit & Travel</option>
+                        <option value="entertainment">🎮 Social & Fun</option>
+                        <option value="subscriptions">🍿 Subscriptions</option>
+                        <option value="other">📦 Other Misc</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="input-expense-date">Date</label>
+                  <div class="input-icon-wrapper">
+                    <i class="fa-solid fa-calendar-days input-icon"></i>
+                    <input type="date" id="input-expense-date" required>
+                  </div>
+                </div>
+
+                <button type="submit" id="btn-add-expense" class="btn btn-primary btn-block">
+                  <i class="fa-solid fa-paper-plane"></i> Add Expense
+                </button>
+              </form>
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- RIGHT SECTION: Transactions List & Widgets -->
+      <section class="dashboard-col right-col">
+        
+        <!-- Interactive Student Mini-Tools -->
+        <div class="mini-tools-grid">
+          
+          <!-- Daily Safe Spend Limit Card -->
+          <div class="dashboard-panel tool-card safe-spend-card">
+            <div class="panel-header">
+              <h2><i class="fa-solid fa-shield-halved panel-icon icon-blue"></i>Daily Safe Spending</h2>
+            </div>
+            <div class="panel-body safe-spend-body">
+              <div class="safe-spend-value-wrapper">
+                <span class="currency-symbol">$</span>
+                <span class="safe-spend-value" id="val-safe-spend-limit">0.00</span>
+                <span class="time-suffix">/day</span>
+              </div>
+              <p class="safe-spend-desc">
+                Based on <span id="days-remaining-count" class="bold-text">0</span> days remaining in <span id="current-month-name" class="bold-text">this month</span>.
+              </p>
+            </div>
+          </div>
+
+          <!-- Roommate Bill Splitter -->
+          <div class="dashboard-panel tool-card splitter-card">
+            <div class="panel-header">
+              <h2><i class="fa-solid fa-handshake-angle panel-icon icon-yellow"></i>Roommate Bill Splitter</h2>
+            </div>
+            <div class="panel-body splitter-body">
+              <div class="splitter-inputs">
+                <div class="input-group-compact">
+                  <label for="input-split-bill" class="sr-only">Bill Amount</label>
+                  <input type="number" id="input-split-bill" placeholder="Bill total ($)" min="1" step="any">
+                </div>
+                <div class="input-group-compact">
+                  <label for="input-split-people" class="sr-only">People</label>
+                  <input type="number" id="input-split-people" placeholder="No. of friends" min="1" value="2">
+                </div>
+              </div>
+              <div class="input-group-compact split-label-input">
+                <label for="input-split-description" class="sr-only">Split Memo</label>
+                <input type="text" id="input-split-description" placeholder="Optional description (e.g. Domino's pizza)">
+              </div>
+              
+              <div class="split-result-box">
+                <div class="split-amount-line">
+                  <span class="split-title">Each Person:</span>
+                  <span class="split-calc-val" id="val-split-result">$0.00</span>
+                </div>
+                <button id="btn-copy-split" class="btn btn-tiny" title="Copy split details to paste on chat">
+                  <i class="fa-regular fa-copy"></i> Copy Split Share
+                </button>
+              </div>
+            </div>
+          </div>
+          
+        </div>
+
+        <!-- Expense Transactions Log Panel -->
+        <div class="dashboard-panel log-panel">
+          <div class="panel-header log-panel-header">
+            <h2><i class="fa-solid fa-list-check panel-icon icon-red"></i>Expense Logs</h2>
+            
+            <div class="log-search-wrapper">
+              <div class="log-search-input-container">
+                <i class="fa-solid fa-magnifying-glass search-icon"></i>
+                <input type="text" id="input-log-search" placeholder="Search expense description..." aria-label="Search transactions">
+              </div>
+            </div>
+          </div>
+          
+          <!-- Filter Controls -->
+          <div class="log-filters">
+            <button class="filter-btn active" data-filter="all" id="btn-filter-all">All</button>
+            <button class="filter-btn" data-filter="food" id="btn-filter-food">🍔 Food</button>
+            <button class="filter-btn" data-filter="academics" id="btn-filter-academics">📚 Academy</button>
+            <button class="filter-btn" data-filter="rent" id="btn-filter-rent">🏠 Rent</button>
+            <button class="filter-btn" data-filter="transit" id="btn-filter-transit">🚌 Transit</button>
+            <button class="filter-btn" data-filter="entertainment" id="btn-filter-entertainment">Fun</button>
+            <button class="filter-btn" data-filter="subscriptions" id="btn-filter-subscriptions">🍿 Subs</button>
+            <button class="filter-btn" data-filter="other" id="btn-filter-other">📦 Other</button>
+          </div>
+
+          <div class="panel-body log-list-body">
+            <!-- Transactions List -->
+            <div id="list-transactions" class="transactions-list">
+              <!-- Rendered Dynamically -->
+            </div>
+            
+            <!-- Empty Log State -->
+            <div id="empty-log-state" class="empty-state hidden">
+              <i class="fa-regular fa-folder-open empty-icon"></i>
+              <h3>No expenses logged yet!</h3>
+              <p>Add your first student expense in the quick form on the left to start tracking your money.</p>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+    
+    <!-- Footer Branding -->
+    <footer class="app-footer-bar">
+      <p>&copy; 2026 SmartStudent Budget Planner. Handcrafted with <i class="fa-solid fa-heart beat-icon"></i> for students.</p>
+    </footer>
+  </div>
+
+  <!-- MODAL DIALOG: Edit Budget Settings -->
+  <div class="modal-backdrop hidden" id="modal-settings-backdrop">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2><i class="fa-solid fa-gear modal-header-icon"></i>Adjust Monthly Budget</h2>
+        <button id="btn-close-settings" class="btn-close" aria-label="Close Settings Modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <form id="form-settings" class="theme-form" novalidate>
+          <div class="form-group">
+            <label for="input-settings-allowance">Monthly Allowance / Total Budget ($)</label>
+            <div class="input-icon-wrapper">
+              <i class="fa-solid fa-wallet input-icon"></i>
+              <input type="number" id="input-settings-allowance" min="1" step="1" required>
+            </div>
+            <p class="field-hint">Your overall monthly spending allowance (e.g. parents, job, savings).</p>
+          </div>
+
+          <div class="form-group">
+            <label for="input-settings-savings">Target Savings Goal ($)</label>
+            <div class="input-icon-wrapper">
+              <i class="fa-solid fa-flag input-icon"></i>
+              <input type="number" id="input-settings-savings" min="0" step="1" required>
+            </div>
+            <p class="field-hint">The amount you want to save from your allowance this month.</p>
+          </div>
+
+          <div class="modal-actions">
+            <button type="button" id="btn-cancel-settings" class="btn btn-secondary">Cancel</button>
+            <button type="submit" id="btn-save-settings" class="btn btn-primary">Save Changes</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+</body>
+</html>
